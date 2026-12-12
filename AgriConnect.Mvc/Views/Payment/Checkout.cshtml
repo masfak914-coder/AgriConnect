@@ -1,0 +1,34 @@
+@model SupplyRequest
+@{ ViewData["Title"] = "Checkout"; }
+<section class="payment-page">
+    <p class="eyebrow">ORDER #@Model.Id</p>
+    <h1>Choose payment method</h1>
+    <p class="muted">Your order has been confirmed and stock reserved.</p>
+    <div class="payment-summary">
+        <p>@Model.Item · @Model.Quantity units</p>
+        <p>Supplier: @Model.Supplier</p>
+        <small>Total amount (LKR)</small>
+        <h2>@(Model.Total?.ToString("N2"))</h2>
+    </div>
+    <form asp-controller="Payment" asp-action="Pay" method="post" class="stack">
+        <input type="hidden" name="id" value="@Model.Id" />
+        <label class="payment-choice"><input type="radio" name="paymentMethod" value="COD" checked /> <span><strong>Cash on Delivery</strong><small>Payment remains pending until the supplier confirms collection.</small></span></label>
+        <label class="payment-choice"><input type="radio" name="paymentMethod" value="OnlineDemo" /> <span><strong>Online Payment (Demo)</strong><small>Simulate an approved online transaction. No real money or card details.</small></span></label>
+        <div id="demo-card" class="payment-summary" hidden>
+            <strong>Demo card · 4242</strong>
+            <p>Test-only payment. No external gateway is connected.</p>
+        </div>
+        <button type="submit" id="pay-button">Confirm Cash on Delivery</button>
+    </form>
+    <p><a asp-controller="Home" asp-action="Dashboard">Back to dashboard (pay later)</a></p>
+</section>
+<script>
+    const choices = document.querySelectorAll('input[name="paymentMethod"]');
+    function updatePayment() {
+        const online = document.querySelector('input[name="paymentMethod"]:checked').value === 'OnlineDemo';
+        document.getElementById('demo-card').hidden = !online;
+        document.getElementById('pay-button').textContent = online ? 'Pay (Demo)' : 'Confirm Cash on Delivery';
+    }
+    choices.forEach(choice => choice.addEventListener('change', updatePayment));
+    updatePayment();
+</script>

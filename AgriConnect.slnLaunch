@@ -1,0 +1,31 @@
+[
+  {
+    "Name": "AgriConnect - All Services",
+    "Projects": [
+      {
+        "Path": "AgriConnect.Farmer.Api\\AgriConnect.Farmer.Api.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "AgriConnect.Supplier.Api\\AgriConnect.Supplier.Api.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "AgriConnect.Officer.Api\\AgriConnect.Officer.Api.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "AgriConnect.Admin.Api\\AgriConnect.Admin.Api.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "AgriConnect.Mvc\\AgriConnect.Mvc.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "AgriConnect.Shared\\AgriConnect.Shared.csproj",
+        "Action": "Start"
+      }
+    ]
+  }
+]

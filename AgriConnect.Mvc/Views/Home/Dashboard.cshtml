@@ -1,0 +1,500 @@
+@model Dashboard
+@{
+    var role = User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value;
+    var email = User.Identity?.Name;
+    ViewData["Title"] = role + " dashboard";
+    var today = DateTime.Today.ToString("yyyy-MM-dd");
+}
+
+<div class="banner">
+    <div>
+        <p class="eyebrow">AGRICULTURAL SERVICES</p>
+        <h1>@role Dashboard</h1>
+        <p>Welcome, @(User.FindFirst("DisplayName")?.Value)</p>
+    </div>
+    <span class="pill">@role workspace</span>
+</div>
+@foreach (var e in Model.Errors.Distinct())
+{
+    <div class="notice error">
+        @e
+    </div>
+}
+<div class="stats">
+    <div>
+        <small>Supply requests</small>
+        <strong>@Model.Requests.Count</strong>
+    </div>
+    <div>
+        <small>Pending review</small>
+        <strong>
+            @Model.Requests.Count(x=>x.Status=="Pending")
+        </strong>
+    </div>
+    <div>
+        <small>Confirmed orders</small>
+        <strong>
+            @Model.Requests.Count(x=>x.Status=="Confirmed")
+        </strong>
+    </div>
+    <div>
+        <small>Crop listings</small>
+        <strong>@Model.Crops.Count</strong>
+    </div>
+</div>
+@if (role=="Farmer")
+{
+    <div class="two">
+        <section>
+            <h2>New supply request</h2>
+            <form asp-controller="Farmer" asp-action="RequestSupply" method="post" class="stack">
+                <label>
+                    Item
+                    <input name="Item" required maxlength="100" placeholder="e.g. Fertilizer">
+                </label>
+                <label>
+                    Quantity
+                    <input name="Quantity" type="number" min="1" max="1000000" required>
+                </label>
+                <label>
+                    Delivery location
+                    <input name="Location" maxlength="200" required>
+                </label>
+                <label>
+                    Preferred date
+                    <input name="PreferredDate" type="date" min="@today" required>
+                </label>
+                <label>Delivery district <select name="Region">@foreach (var district in AgriConnect.Shared.Regions.All) { <option>@district</option> }</select></label>
+                <button>Submit request</button>
+            </form>
+        </section>
+        <section>
+            <h2>Publish a crop listing</h2>
+            <p>Contact details you enter will be visible to public buyers.</p>
+            <form asp-controller="Farmer" asp-action="PublishCrop" method="post" class="stack">
+                <label>
+                    Crop
+                    <input name="Name" required maxlength="100">
+                </label>
+                <label>
+                    Quantity (kg)
+                    <input name="Quantity" type="number" min="1" max="1000000" required>
+                </label>
+                <label>
+                    Price per kg (LKR)
+                    <input name="Price" type="number" min="0.01" max="10000000" step="0.01" required>
+                </label>
+                <label>
+                    Contact
+                    <input name="Contact" required maxlength="100">
+                </label>
+                <button>Publish crop</button>
+            </form>
+        </section>
+    </div>
+}
+@if (role=="Supplier")
+{
+    <section>
+        <h2>Regional request inbox</h2>
+        <p class="notice success">@Model.Requests.Count(r => r.Status == "Pending" && !Model.Quotes.Any(q => q.RequestId == r.Id)) new or unquoted requests in your district.</p>
+        <h2>Inventory management</h2>
+        <p>Add new stock or update an existing item using the same item name.</p>
+        <form asp-controller="Supplier" asp-action="SaveInventory" method="post" class="inline">
+            <label>
+                Item
+                <input name="Item" maxlength="100" required>
+            </label>
+            <label>
+                Stock
+                <input name="Stock" type="number" min="0" max="1000000" required>
+            </label>
+            <label>
+                Unit price (LKR)
+                <input name="Price" type="number" step="0.01" min="0.01" required>
+            </label>
+            <button>Save inventory</button>
+        </form>
+        <div class="scroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Item</th>
+                        <th>Stock</th>
+                        <th>Unit price (LKR)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var i in Model.Inventory)
+                    {
+                        <tr>
+                            <td>@i.Item</td>
+                            <td>@i.Stock</td>
+                            <td>@i.Price.ToString("N2")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+}
+<section>
+    <h2>Supply requests & orders</h2>
+    @if (Model.Requests.Count==0)
+    {
+        <p class="muted">No requests yet.</p>
+    }
+    @foreach (var req in Model.Requests)
+    {
+        var quotes=Model.Quotes.Where(x=>x.RequestId==req.Id).ToList();
+        var payment = Model.Payments.SingleOrDefault(p => p.RequestId == req.Id);
+        <article class="request">
+            <div class="request-title">
+                <div>
+                    <small>REQUEST #@req.Id</small>
+                    <h3>@req.Item · @req.Quantity units</h3>
+                </div>
+                <span class="pill">@req.Status</span>
+            </div>
+            <p class="muted">Farmer: @req.Farmer · @req.Location · Preferred: @req.PreferredDate.ToString("dd MMM yyyy")</p>
+            <p>District: @req.Region | Officer: @(req.AssignedOfficer ?? "Awaiting regional officer")</p>
+            @if (role == "Admin" && req.Status == "Pending")
+            {
+                <form asp-controller="Admin" asp-action="AssignOfficer" method="post" class="inline">
+                    <input type="hidden" name="id" value="@req.Id" />
+                    <label>Assign regional officer <select name="email" required><option value="">Select officer</option>@foreach (var officer in Model.Accounts.Where(a => a.Active && a.Role == "Officer" && a.Region == req.Region)) { <option value="@officer.Email">@officer.Name</option> }</select></label>
+                    <button>Assign</button>
+                </form>
+            }
+            @if (req.Status=="Confirmed")
+            {
+                <p>
+                    Supplier: @req.Supplier | Total: LKR @(req.Total?.ToString("N2")) | Delivery:
+                    <strong>@req.DeliveryStatus</strong>
+                </p>
+                @if (role is "Farmer" or "Supplier" or "Admin")
+                {
+                    <div class="payment-order">
+                        @if (payment != null)
+                        {
+                            <p><strong>Payment:</strong> @(payment.PaymentMethod == "COD" ? "Cash on Delivery" : "Online Demo") · <span class="pill">@(payment.PaymentStatus == "Paid" ? "Paid (Demo)" : "Pending")</span></p>
+                            <a asp-controller="Payment" asp-action="Receipt" asp-route-id="@payment.Id">View payment record</a>
+                            @if (role == "Supplier" && req.Supplier == email && req.DeliveryStatus == "Delivered" && payment.PaymentMethod == "COD" && payment.PaymentStatus == "Pending")
+                            {
+                                <form asp-controller="Payment" asp-action="ConfirmCash" method="post" class="inline">
+                                    <input type="hidden" name="id" value="@payment.Id" />
+                                    <button>Confirm cash collected (Demo)</button>
+                                </form>
+                            }
+                        }
+                        else if (req.DeliveryStatus == "Not dispatched")
+                        {
+                            <p>Payment method not selected.</p>
+                            @if (role == "Farmer")
+                            {
+                                <a class="button-link" asp-controller="Payment" asp-action="Checkout" asp-route-id="@req.Id">Choose payment</a>
+                            }
+                        }
+                        else
+                        {
+                            <p class="muted">No payment record (existing order).</p>
+                        }
+                    </div>
+                }
+            }
+            @if (quotes.Count>0)
+            {
+                <div class="scroll">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Supplier</th>
+                                <th>Stock</th>
+                                <th>Unit price (LKR)</th>
+                                <th>Delivery</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var q in quotes)
+                            {
+                                <tr>
+                                    <td>@q.Supplier</td>
+                                    <td>@q.Stock</td>
+                                    <td>@q.UnitPrice.ToString("N2")</td>
+                                    <td>@q.DeliveryDate.ToString("dd MMM yyyy")</td>
+                                    <td>
+                                        @if (role=="Farmer"&&req.Status=="Approved"&&q.Stock>=req.Quantity)
+                                        {
+                                            <form asp-controller="Farmer" asp-action="Confirm" method="post">
+                                                <input type="hidden" name="id" value="@req.Id">
+                                                <input type="hidden" name="quoteId" value="@q.Id">
+                                                <button>Confirm &amp; choose payment</button>
+                                            </form>
+                                        }
+                                        else if (req.SelectedQuoteId==q.Id)
+                                        {
+                                            <span>Selected</span>
+                                        }
+                                        else
+                                        {
+                                            <span>—</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <p class="muted">No quotations visible yet.</p>
+            }
+            @if (role=="Supplier"&&req.Status=="Pending"&&quotes.Count==0)
+            {
+                <form asp-controller="Supplier" asp-action="SubmitQuote" method="post" class="inline">
+                    <input type="hidden" name="RequestId" value="@req.Id">
+                    <label>
+                        Available stock
+                        <input name="Stock" type="number" min="@req.Quantity" required>
+                    </label>
+                    <label>
+                        Unit price (LKR)
+                        <input name="UnitPrice" type="number" step="0.01" min="0.01" required>
+                    </label>
+                    <label>
+                        Delivery date
+                        <input name="DeliveryDate" type="date" min="@today" required>
+                    </label>
+                    <button>Send quotation</button>
+                </form>
+            }
+            @if (role=="Supplier"&&req.Supplier==email&&req.Status=="Confirmed"&&req.DeliveryStatus!="Delivered" && (req.DeliveryStatus != "Not dispatched" || payment != null))
+            {
+                <form asp-controller="Supplier" asp-action="UpdateDelivery" method="post" class="inline">
+                    <input type="hidden" name="id" value="@req.Id">
+                    <input type="hidden" name="status" value="@(req.DeliveryStatus=="Not dispatched"?"Dispatched":"Delivered")">
+                    <button>Mark @(req.DeliveryStatus=="Not dispatched"?"dispatched":"delivered")</button>
+                </form>
+            }
+            @if (role=="Officer"&&req.Status=="Pending")
+            {
+                <form asp-controller="Officer" asp-action="ReviewRequest" method="post" class="inline">
+                    <input type="hidden" name="id" value="@req.Id">
+                    <label>
+                        Compliance notes
+                        <input name="notes" required maxlength="500">
+                    </label>
+                    <button name="approved" value="true">Approve</button>
+                    <button class="danger" name="approved" value="false">Reject</button>
+                </form>
+            }
+        </article>
+    }
+</section>
+@if (role=="Officer")
+{
+    <section>
+        <h2>Publish agricultural recommendation</h2>
+        <form asp-controller="Officer" asp-action="PublishAdvice" method="post" class="stack">
+            <label>
+                Title
+                <input name="Title" required maxlength="100">
+            </label>
+            <label>
+                Advice
+                <textarea name="Advice" required maxlength="1000">
+                </textarea>
+            </label>
+            <button>Publish advice</button>
+        </form>
+    </section>
+}
+@if (role=="Officer"||role=="Admin")
+{
+    <section>
+        <h2>Compliance audit</h2>
+        <div class="scroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Request</th>
+                        <th>Officer</th>
+                        <th>Decision</th>
+                        <th>Notes</th>
+                        <th>Date (UTC)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var d in Model.Decisions)
+                    {
+                        <tr>
+                            <td>#@d.RequestId</td>
+                            <td>@d.Officer</td>
+                            <td>@(d.Approved?"Approved":"Rejected")</td>
+                            <td>@d.Notes</td>
+                            <td>@d.Created.ToString("g")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+}
+@if (role=="Admin")
+{
+    <section>
+        <h2>User account management</h2>
+        <div class="scroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var a in Model.Accounts)
+                    {
+                        <tr>
+                            <td>@a.Name</td>
+                            <td>@a.Email</td>
+                            <td>@a.Role</td>
+                            <td>@(a.Active?"Active":"Inactive")</td>
+                            <td>
+                                <form asp-controller="Admin" asp-action="ChangeRegion" method="post" class="inline">
+                                    <input type="hidden" name="id" value="@a.Id" />
+                                    <select name="region" aria-label="Account district">@foreach (var district in AgriConnect.Shared.Regions.All) { <option selected="@(district == a.Region)">@district</option> }</select><button>Update district</button>
+                                </form>
+                                @if (a.Email!=email)
+                                {
+                                    <form asp-controller="Admin" asp-action="ChangeAccount" method="post">
+                                        <input type="hidden" name="id" value="@a.Id">
+                                        <input type="hidden" name="active" value="@(!a.Active ? "true" : "false")">
+                                        <button>@(a.Active?"Deactivate":"Activate")</button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+    <div class="two">
+        <section>
+            <h2>Platform analytics</h2>
+            <p>Rejected: @Model.Requests.Count(r => r.Status == "Rejected") | Approved: @Model.Requests.Count(r => r.Status == "Approved") | Delivered: @Model.Requests.Count(r => r.DeliveryStatus == "Delivered")</p>
+            <h3>Requests by district</h3>
+            @foreach (var group in Model.Requests.GroupBy(r => r.Region).OrderBy(g => g.Key)) { <p>@group.Key: @group.Count() <progress value="@group.Count()" max="@Math.Max(1, Model.Requests.Count)"></progress></p> }
+            <a asp-controller="Admin" asp-action="ExportOrders">Download order CSV</a>
+            <p>
+                Registered accounts:
+                <strong>@Model.Accounts.Count</strong>
+            </p>
+            <p>
+                Active accounts:
+                <strong>
+                    @Model.Accounts.Count(a=>a.Active)
+                </strong>
+            </p>
+            <p>
+                Quotations:
+                <strong>@Model.Quotes.Count</strong>
+            </p>
+            <p>
+                Inventory items:
+                <strong>@Model.Inventory.Count</strong>
+            </p>
+            <p>
+                Confirmed order value (LKR):
+                <strong>
+                    @Model.Requests.Sum(x=>x.Total??0).ToString("N2")
+                </strong>
+            </p>
+        </section>
+        <section>
+            <h2>Service monitoring</h2>
+            @if (Model.Errors.Count==0)
+            {
+                <p class="notice success">All four service reads succeeded.</p>
+            }
+            else
+            {
+                <p class="notice error">One or more service reads failed. See errors above.</p>
+            }
+            <p>Farmer · Supplier · Officer · Administration</p>
+        </section>
+    </div>
+}
+@if (role is "Farmer" or "Supplier" or "Admin")
+{
+    <section>
+        <h2>@(role == "Admin" ? "Payment monitoring" : "Payment history")</h2>
+        <p class="muted">Demo records only. No real money is transferred.</p>
+        @if (role == "Admin")
+        {
+            <div class="stats payment-stats">
+                <div><small>Paid demo value (LKR)</small><strong>@(Model.Payments.Where(p => p.PaymentStatus == "Paid").Sum(p => p.Amount).ToString("N2"))</strong></div>
+                <div><small>Pending COD value (LKR)</small><strong>@(Model.Payments.Where(p => p.PaymentStatus == "Pending").Sum(p => p.Amount).ToString("N2"))</strong></div>
+                <div><small>Payment records</small><strong>@Model.Payments.Count</strong></div>
+            </div>
+        }
+        @if (Model.Payments.Count == 0)
+        {
+            <p class="muted">No payment records available.</p>
+        }
+        else
+        {
+            <div class="scroll"><table>
+                <thead><tr><th>Order</th><th>Transaction</th><th>Amount (LKR)</th><th>Method</th><th>Status</th><th>Record</th></tr></thead>
+                <tbody>
+                @foreach (var p in Model.Payments)
+                {
+                    <tr><td>#@p.RequestId</td><td class="transaction-id">@p.TransactionId</td><td>@p.Amount.ToString("N2")</td><td>@(p.PaymentMethod == "COD" ? "Cash on Delivery" : "Online Demo")</td><td>@(p.PaymentStatus == "Paid" ? "Paid (Demo)" : "Pending")</td><td><a asp-controller="Payment" asp-action="Receipt" asp-route-id="@p.Id">View</a></td></tr>
+                }
+                </tbody>
+            </table></div>
+        }
+    </section>
+}
+<div class="two">
+    <section>
+        <h2>Crop marketplace</h2>
+        @if (Model.Crops.Count==0)
+        {
+            <p class="muted">No crops published yet.</p>
+        }
+        @foreach (var c in Model.Crops)
+        {
+            <article class="mini">
+                <h3>@c.Name</h3>
+                <p>@c.Quantity kg · LKR @c.Price.ToString("N2") / kg</p>
+                <p>Contact: @c.Contact</p>
+                @if (role == "Farmer" && c.Farmer == email)
+                {
+                    <form asp-controller="Farmer" asp-action="RemoveCrop" method="post"><input type="hidden" name="id" value="@c.Id" /><button class="danger">Remove listing</button></form>
+                }
+            </article>
+        }
+    </section>
+    <section>
+        <h2>Officer recommendations</h2>
+        @if (Model.Recommendations.Count==0)
+        {
+            <p class="muted">No recommendations published yet.</p>
+        }
+        @foreach (var a in Model.Recommendations)
+        {
+            <article class="mini">
+                <h3>@a.Title</h3>
+                <p>@a.Advice</p>
+                <small>@a.Officer</small>
+            </article>
+        }
+    </section>
+</div>

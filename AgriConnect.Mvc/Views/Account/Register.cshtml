@@ -1,0 +1,40 @@
+@{
+    ViewData["Title"] = "Create account";
+    var selectedRole = ViewData["Role"] as string ?? "Farmer";
+}
+
+<div class="auth">
+    <div class="hero auth-intro">
+        <p class="eyebrow">JOIN THE AGRICULTURAL COMMUNITY</p>
+        <h1>Start<br />something<br />great.</h1>
+        <p>Register as a farmer or supplier to start using AgriConnect. Officer and admin accounts are provisioned separately.</p>
+        <a class="back-link" asp-controller="Home" asp-action="Index">← Back to home</a>
+    </div>
+    <section class="auth-panel">
+        <p class="eyebrow">AGRICONNECT ACCOUNT</p>
+        <h2>Create your account</h2>
+        <p class="muted">Choose your role to get started.</p>
+        @if (ViewBag.Error != null)
+        {
+            <div class="notice error" role="alert">@ViewBag.Error</div>
+        }
+        <form asp-action="Register" method="post" class="stack">
+            <label for="name">Full name</label>
+            <input id="name" name="name" required maxlength="100" autocomplete="name" />
+            <label for="email">Email address</label>
+            <input id="email" type="email" name="email" required maxlength="200" autocomplete="email" />
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" required minlength="8" maxlength="128" autocomplete="new-password" aria-describedby="password-hint" />
+            <small id="password-hint" class="muted">Use at least 8 characters.</small>
+            <label for="role">Workspace role</label>
+            <select id="role" name="role">
+                <option value="Farmer" selected="@(selectedRole == "Farmer")">Farmer</option>
+                <option value="Supplier" selected="@(selectedRole == "Supplier")">Supplier</option>
+            </select>
+            <label for="region">District</label>
+            <select name="region" id="region">@foreach (var district in AgriConnect.Shared.Regions.All) { <option>@district</option> }</select>
+            <button type="submit">Create account</button>
+        </form>
+        <p class="auth-switch">Already a member? <a asp-action="Login">Sign in</a></p>
+    </section>
+</div>

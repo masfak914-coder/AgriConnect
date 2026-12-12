@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#123d30" />
+    <title>AgriConnect | @ViewData["Title"]</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="site-header">
+        <div class="brand">
+            <a asp-controller="Home" asp-action="Index" class="brand-link">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 32 32" fill="none">
+                        <path d="M16 26V14M16 19C7 19 5 13 5 7c7 0 11 4 11 12ZM16 15c0-7 5-11 12-11 0 7-4 12-12 12" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                </span>
+                <span class="brand-word">Agri<span>Connect</span><small>SMART AGRICULTURE</small></span>
+            </a>
+        </div>
+        <nav aria-label="Main navigation">
+            <a asp-controller="Home" asp-action="Index">Home</a>
+            <a asp-controller="Home" asp-action="Marketplace">Marketplace</a>
+            <a href="@Url.Action("Index", "Home")#services">Services</a>
+            <a href="@Url.Action("Index", "Home")#how-it-works">How it works</a>
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <a class="nav-primary" asp-controller="Home" asp-action="Dashboard">Dashboard</a>
+                <form asp-controller="Account" asp-action="Logout" method="post">
+                    <button class="outline" type="submit">Sign out</button>
+                </form>
+            }
+            else
+            {
+                <a class="nav-login" asp-controller="Account" asp-action="Login">Sign in</a>
+                <a class="nav-primary" asp-controller="Account" asp-action="Register">Create account</a>
+            }
+        </nav>
+    </header>
+    <main id="main-content">
+        @if (TempData["Message"] is string message)
+        {
+            <div class="notice success" role="status">@message</div>
+        }
+        @if (TempData["Error"] is string error)
+        {
+            <div class="notice error" role="alert">@error</div>
+        }
+        @RenderBody()
+    </main>
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <div><strong>AgriConnect</strong><p>Connecting agriculture, from field to market.</p></div>
+            <div class="footer-links">
+                <a asp-controller="Home" asp-action="Index">Home</a>
+                <a href="@Url.Action("Index", "Home")#services">Our services</a>
+                <a href="@Url.Action("Index", "Home")#how-it-works">Platform guide</a>
+            </div>
+            <small> AgriNova </small>
+        </div>
+    </footer>
+</body>
+</html>

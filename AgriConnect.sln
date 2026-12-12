@@ -1,0 +1,48 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AgriConnect.Shared", "AgriConnect.Shared\AgriConnect.Shared.csproj", "{586DF6A7-8EF6-4400-98F7-F35F48F5FFF5}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AgriConnect.Farmer.Api", "AgriConnect.Farmer.Api\AgriConnect.Farmer.Api.csproj", "{4C0DEC59-799B-4F24-91E5-8E456C697A95}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AgriConnect.Supplier.Api", "AgriConnect.Supplier.Api\AgriConnect.Supplier.Api.csproj", "{8C37642F-4163-4C1E-A4DE-0073B05E6C36}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AgriConnect.Officer.Api", "AgriConnect.Officer.Api\AgriConnect.Officer.Api.csproj", "{A3261629-95EF-4BEF-99DF-4FC33E7E3532}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AgriConnect.Admin.Api", "AgriConnect.Admin.Api\AgriConnect.Admin.Api.csproj", "{734D453C-890E-4477-8F10-AE1A41064A3F}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AgriConnect.Mvc", "AgriConnect.Mvc\AgriConnect.Mvc.csproj", "{AC4A3D0B-95A9-4C90-877F-837BA58AF016}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{586DF6A7-8EF6-4400-98F7-F35F48F5FFF5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{586DF6A7-8EF6-4400-98F7-F35F48F5FFF5}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{586DF6A7-8EF6-4400-98F7-F35F48F5FFF5}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{586DF6A7-8EF6-4400-98F7-F35F48F5FFF5}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4C0DEC59-799B-4F24-91E5-8E456C697A95}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4C0DEC59-799B-4F24-91E5-8E456C697A95}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4C0DEC59-799B-4F24-91E5-8E456C697A95}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4C0DEC59-799B-4F24-91E5-8E456C697A95}.Release|Any CPU.Build.0 = Release|Any CPU
+		{8C37642F-4163-4C1E-A4DE-0073B05E6C36}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8C37642F-4163-4C1E-A4DE-0073B05E6C36}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8C37642F-4163-4C1E-A4DE-0073B05E6C36}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8C37642F-4163-4C1E-A4DE-0073B05E6C36}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A3261629-95EF-4BEF-99DF-4FC33E7E3532}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A3261629-95EF-4BEF-99DF-4FC33E7E3532}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A3261629-95EF-4BEF-99DF-4FC33E7E3532}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A3261629-95EF-4BEF-99DF-4FC33E7E3532}.Release|Any CPU.Build.0 = Release|Any CPU
+		{734D453C-890E-4477-8F10-AE1A41064A3F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{734D453C-890E-4477-8F10-AE1A41064A3F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{734D453C-890E-4477-8F10-AE1A41064A3F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{734D453C-890E-4477-8F10-AE1A41064A3F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{AC4A3D0B-95A9-4C90-877F-837BA58AF016}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{AC4A3D0B-95A9-4C90-877F-837BA58AF016}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{AC4A3D0B-95A9-4C90-877F-837BA58AF016}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{AC4A3D0B-95A9-4C90-877F-837BA58AF016}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal

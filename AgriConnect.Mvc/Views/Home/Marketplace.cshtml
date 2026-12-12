@@ -1,0 +1,12 @@
+@model List<AgriConnect.Shared.Crop>
+@{ ViewData["Title"] = "Crop marketplace"; }
+<section>
+    <h1>Crop marketplace</h1>
+    <p>Browse harvested crops and contact farmers directly using their published contact details.</p>
+    <form method="get" class="inline"><label>Crop name <input name="search" value="@ViewBag.Search" maxlength="100" /></label><button>Search</button><a asp-action="Marketplace">Clear</a></form>
+    @if (ViewBag.Error != null) { <p class="notice error">@ViewBag.Error</p> }
+    else if (Model.Count == 0) { <p>No matching crops.</p> }
+    @foreach (var crop in Model) {
+        <article class="mini"><h2>@crop.Name</h2><p>@crop.Quantity kg · LKR @crop.Price.ToString("N2") / kg</p><p>Contact: @crop.Contact</p></article>
+    }
+</section>

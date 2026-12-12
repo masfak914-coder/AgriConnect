@@ -1,0 +1,28 @@
+@model AgriConnect.Shared.Payment
+@{ ViewData["Title"] = "Payment record"; }
+<section class="payment-page">
+    <p class="eyebrow">DEMONSTRATION ONLY</p>
+    <h1>@(Model.PaymentStatus == "Paid" ? "Demo payment receipt" : "Payment record")</h1>
+    <p class="notice @(Model.PaymentStatus == "Paid" ? "success" : "")">@(Model.PaymentStatus == "Paid" ? "Paid (simulated)" : "Pending — Cash on Delivery")</p>
+    <div class="payment-summary">
+        <small>Amount (LKR)</small><h2>@Model.Amount.ToString("N2")</h2>
+        <dl class="payment-details">
+            <dt>Order</dt><dd>#@Model.RequestId</dd>
+            <dt>Transaction</dt><dd>@Model.TransactionId</dd>
+            <dt>Farmer</dt><dd>@Model.Farmer</dd>
+            <dt>Method</dt><dd>@(Model.PaymentMethod == "COD" ? "Cash on Delivery" : "Online Demo")</dd>
+            <dt>Created (UTC)</dt><dd>@Model.CreatedAt.ToString("dd MMM yyyy HH:mm")</dd>
+            <dt>Paid (UTC)</dt><dd>@(Model.PaymentDate?.ToString("dd MMM yyyy HH:mm") ?? "Not yet paid")</dd>
+        </dl>
+    </div>
+    <p>No real funds were transferred. This is a coursework demonstration record, not a financial receipt.</p>
+    <div class="inline payment-actions"><button type="button" onclick="window.print()">Print record</button><a asp-controller="Home" asp-action="Dashboard">Back to dashboard</a></div>
+</section>
+@if (TempData["PaymentNotice"] is string notice)
+{
+    <dialog id="payment-notice" class="payment-dialog" aria-labelledby="payment-title">
+        <h2 id="payment-title">Payment update</h2><p>@notice</p>
+        <form method="dialog"><button>OK</button></form>
+    </dialog>
+    <script>const paymentDialog = document.getElementById('payment-notice'); if (paymentDialog.showModal) paymentDialog.showModal(); else paymentDialog.setAttribute('open', '');</script>
+}

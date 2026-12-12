@@ -1,0 +1,7 @@
+Run in Visual Studio Package Manager Console AFTER extracting and building the solution.
+InitialCreate is included; do not add it again.
+
+Update-Database -Project AgriConnect.Farmer.Api -StartupProject AgriConnect.Farmer.Api -Context AppDbContext
+Update-Database -Project AgriConnect.Supplier.Api -StartupProject AgriConnect.Supplier.Api -Context AppDbContext
+Update-Database -Project AgriConnect.Officer.Api -StartupProject AgriConnect.Officer.Api -Context AppDbContext
+Update-Database -Project AgriConnect.Admin.Api -StartupProject AgriConnect.Admin.Api -Context AppDbContext
