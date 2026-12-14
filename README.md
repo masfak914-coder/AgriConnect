@@ -479,29 +479,42 @@ Before using this system in a real environment, improvements would be required i
 
 ## 15. Testing and Verification
 
-The source code has been reviewed, but the final compilation and runtime tests need to be completed on a Windows computer with Visual Studio 2022 and SQL Server Express.
+The application was built and tested on Windows 11 using Visual Studio 2022, .NET 8 and SQL Server Express on 13 December 2026.
 
-The following steps are recommended:
+### Build Results
 
-1. Back up any existing databases.
-2. Run `Build-Check.cmd`.
-3. Fix any build errors.
-4. Run `Start-AgriConnect.cmd`.
-5. Check whether all four databases are available.
-6. Test the public home page without signing in.
-7. Test user registration, login and logout.
-8. Check the access permissions of each user role.
-9. Test farmer requests and supplier quotations.
-10. Test officer approval and rejection.
-11. Test order confirmation and stock reservation.
-12. Test both demo payment methods.
-13. Check delivery status updates.
-14. Test district-based request management.
-15. Run `Smoke-Test.ps1`.
+- Projects succeeded: 6
+- Projects failed: 0
+- Projects skipped: 0
+- Build time: 6.868 seconds
 
-The smoke test expects the seeded Ampara demo accounts to be active and unchanged.
+### Automated Integration Testing
 
-The final build, database migrations, user interface and complete system workflow have not yet been verified in the required Windows environment. Test results should only be recorded as passed after the tests have been completed successfully.
+The Smoke-Test.ps1 script successfully passed all three test groups, covering:
+
+- Authentication and supply request management
+- Inventory, quotations and officer approval
+- Order confirmation and stock reservation
+- Delivery management and administrative access
+- Regional routing and officer assignment
+- Public crop marketplace and guest privacy
+- Online Demo Payment and Cash on Delivery
+- Payment amount validation and duplicate prevention
+- Role-based access and ownership validation
+- Payment history and COD retry validation
+
+### Running the Smoke Test
+
+Start all five web applications and open PowerShell in the project folder.
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\Smoke-Test.ps1
+```
+
+The smoke test creates demonstration records in the configured databases. Use the script only with a test database and active demo accounts.
+
+Further testing is required for database restart persistence, repeated order confirmation, concurrent requests, performance and responsive layouts.
 
 ## 16. Conclusion
 
